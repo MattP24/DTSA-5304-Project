@@ -1,0 +1,4 @@
+voila
+pandas
+numpy
+plotly
