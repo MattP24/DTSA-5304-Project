@@ -36,7 +36,7 @@ fig = px.bar(
     color="Year_of_Study",
 )
 
-fig.show()
+st.plotly_chart(fig)
 
 
 # In[ ]:
