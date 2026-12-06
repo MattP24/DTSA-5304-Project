@@ -1,5 +1,9 @@
-#!/usr/bin/env python
-# coding: utf-8
+import streamlit as st
+import pandas as pd
+import numpy as np
+import plotly.express as px
+import plotly.io as pio
+import plotly.graph_objects as go
 
 st.title("AI Usage & Student Academic Performance Analysis")
 
@@ -30,13 +34,6 @@ Below are descriptions of the data presented in the visualizations. These descri
 - Anxiety_Level_During_Exams — Student exam anxiety level
 - Burnout_Risk_Level — Burnout risk classification
 """)
-
-import streamlit as st
-import pandas as pd
-import numpy as np
-import plotly.express as px
-import plotly.io as pio
-import plotly.graph_objects as go
 
 df = pd.read_csv("student_ai_usage.csv", index_col=0)
 df['Post_Semester_GPA_Difference'] = df['Post_Semester_GPA'] - df['Pre_Semester_GPA']
