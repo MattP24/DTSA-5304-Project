@@ -30,13 +30,12 @@
 # In[2]:
 
 
+import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.io as pio
-import ipywidgets as widgets
 import plotly.graph_objects as go
-from IPython.display import clear_output, display
 
 pio.renderers.default = "notebook"
 
