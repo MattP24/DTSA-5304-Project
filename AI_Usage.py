@@ -60,43 +60,21 @@ y_list = ['Weekly_GenAI_Hours', 'Pre_Semester_GPA', 'Post_Semester_GPA', 'Post_S
           'Tool_Diversity', 'Traditional_Study_Hours', 'Perceived_AI_Dependency',
           'Anxiety_Level_During_Exams', 'Skill_Retention_Score']
 
-x_dropdown = widgets.Dropdown(options=x_list, value='Major_Category', description='X-Axis:')
-y_dropdown = widgets.Dropdown(options=y_list, value='Weekly_GenAI_Hours', description='Y-Axis:')
+x_dropdown = st.selectbox("X-Axis:", options=x_list, index=x_list.index('Major_Category'))
+y_dropdown = st.selectbox("Y-Axis:", options=y_list, index=y_list.index('Weekly_GenAI_Hours'))
+
 prompt_skill_options = list(df['Prompt_Engineering_Skill'].unique())
-prompt_skill_filter = widgets.SelectMultiple(
-    options=prompt_skill_options,
-    value=prompt_skill_options,  # Select all by default
-    description='Prompt Engineering Skill',
-    rows=len(prompt_skill_options),
-    style={'description_width': 'initial'}
-)
+prompt_skill_filter = st.multiselect("Prompt Engineering Skill", options=prompt_skill_options, default=prompt_skill_options)
+options=prompt_skill_options, default=prompt_skill_options)
 
-out = widgets.Output()
+filtered_df = df[df['Prompt_Engineering_Skill'].isin(prompt_skill_filter)]
 
-def update_chart(change=None):
-    with out:
-        clear_output(wait=True)
-        filtered_df = df[df['Prompt_Engineering_Skill'].isin(prompt_skill_filter.value)]
-
-        if filtered_df.empty:
-            print("Please select at least one Prompt Engineering Skill.")
-            return
-        grouped_df = filtered_df.groupby(x_dropdown.value, as_index=False)[y_dropdown.value].mean()
-        fig = px.bar(
-            grouped_df,
-            x=x_dropdown.value,
-            y=y_dropdown.value,
-            title=f'Average {y_dropdown.value} by {x_dropdown.value}'
-        )
-        fig.show()
-
-x_dropdown.observe(update_chart, names='value')
-y_dropdown.observe(update_chart, names='value')
-prompt_skill_filter.observe(update_chart, names='value')
-
-controls = widgets.HBox([widgets.VBox([x_dropdown, y_dropdown]), prompt_skill_filter])
-display(controls, out)
-update_chart()
+if filtered_df.empty:
+    st.warning("Please select at least one Prompt Engineering Skill.")
+else:
+    grouped_df = filtered_df.groupby(x_dropdown, as_index=False)[y_dropdown].mean()
+    fig = px.bar(grouped_df, x=x_dropdown, y=y_dropdown, title=f'Average {y_dropdown} by {x_dropdown}')
+    st.plotly_chart(fig, use_container_width=True)
 
 
 # ## Correlation Analysis
@@ -109,68 +87,49 @@ x_list = ['Weekly_GenAI_Hours', 'Traditional_Study_Hours', 'Perceived_AI_Depende
 y_list = ['Pre_Semester_GPA', 'Post_Semester_GPA', 'Post_Semester_GPA_Difference', 'Burnout_Risk_Level',
           'Anxiety_Level_During_Exams', 'Skill_Retention_Score']
 
-x_dropdown = widgets.Dropdown(options=x_list, value='Weekly_GenAI_Hours', description='X-Axis:')
-y_dropdown = widgets.Dropdown(options=y_list, value='Pre_Semester_GPA', description='Y-Axis:')
+x_dropdown = st.selectbox("X-Axis:", options=x_list, index=x_list.index('Weekly_GenAI_Hours'))
+y_dropdown = st.selectbox("Y-Axis:", options=y_list, index=y_list.index('Pre_Semester_GPA'))
+
 prompt_skill_options = list(df['Prompt_Engineering_Skill'].unique())
-prompt_skill_filter = widgets.SelectMultiple(
-    options=prompt_skill_options,
-    value=prompt_skill_options,  # Select all by default
-    description='Prompt Engineering Skill',
-    rows=len(prompt_skill_options),
-    style={'description_width': 'initial'}
-)
+prompt_skill_filter = st.multiselect("Prompt Engineering Skill", options=prompt_skill_options, default=prompt_skill_options)
 
-out = widgets.Output()
+filtered_df = df[df['Prompt_Engineering_Skill'].isin(prompt_skill_filter)]
 
-def update_chart(change=None):
-    with out:
-        clear_output(wait=True)
-        filtered_df = df[df['Prompt_Engineering_Skill'].isin(prompt_skill_filter.value)]
+if filtered_df.empty:
+    st.warning("Please select at least one Prompt Engineering Skill.")
 
-        if filtered_df.empty:
-            print("Please select at least one Prompt Engineering Skill.")
-            return
-        
-        if x_dropdown.value == y_dropdown.value:
-            print("Please select two unique values to plot")
-            return
-        
-        fig = px.scatter(
-            filtered_df,
-            x=x_dropdown.value,
-            y=y_dropdown.value,
-            title=f'{y_dropdown.value} vs. {x_dropdown.value}',
-            trendline="ols",
-            trendline_color_override="red",
-            opacity=0.2
-        )
-        
-        results = px.get_trendline_results(fig)
-        model = results.iloc[0]["px_fit_results"]
+elif x_dropdown == y_dropdown:
+    st.warning("Please select two unique values to plot.")
 
-        intercept, slope = model.params
-        r_squared = model.rsquared
-        sign = "+" if intercept >= 0 else "-"
-        label = f"y = {slope:.2f}x {sign} {abs(intercept):.2f}<br>R² = {r_squared:.3f}"
+else:
+    fig = px.scatter(
+        filtered_df,
+        x=x_dropdown,
+        y=y_dropdown,
+        title=f'{y_dropdown} vs. {x_dropdown}',
+        trendline="ols",
+        trendline_color_override="red",
+        opacity=0.2
+    )
 
-        fig.add_annotation(
-            xref="paper", yref="paper",
-            x=0.05, y=0.95,
-            text=label,
-            showarrow=False,
-            align="left",
-            bgcolor="rgba(255, 255, 255, 0.8)",
-            bordercolor="black",
-            borderwidth=1
-        )
-        
-        fig.show()
+    results = px.get_trendline_results(fig)
+    model = results.iloc[0]["px_fit_results"]
 
-x_dropdown.observe(update_chart, names='value')
-y_dropdown.observe(update_chart, names='value')
-prompt_skill_filter.observe(update_chart, names='value')
+    intercept, slope = model.params
+    r_squared = model.rsquared
+    sign = "+" if intercept >= 0 else "-"
+    label = f'y = {slope:.2f}x {sign} {abs(intercept):.2f}<br>R² = {r_squared:.3f}'
 
-controls = widgets.HBox([widgets.VBox([x_dropdown, y_dropdown]), prompt_skill_filter])
-display(controls, out)
-update_chart()
+    fig.add_annotation(
+        xref="paper", yref="paper",
+        x=0.05, y=0.95,
+        text=label,
+        showarrow=False,
+        align="left",
+        bgcolor="rgba(255, 255, 255, 0.8)",
+        bordercolor="black",
+        borderwidth=1
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
 
