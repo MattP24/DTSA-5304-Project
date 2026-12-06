@@ -74,13 +74,10 @@ x_list = ['Weekly_GenAI_Hours', 'Traditional_Study_Hours', 'Perceived_AI_Depende
 y_list = ['Pre_Semester_GPA', 'Post_Semester_GPA', 'Post_Semester_GPA_Difference', 'Burnout_Risk_Level',
           'Anxiety_Level_During_Exams', 'Skill_Retention_Score']
 
-prompt_skill_options = list(df['Prompt_Engineering_Skill_2'].unique())
-prompt_skill_filter = st.multiselect("Prompt Engineering Skill", options=prompt_skill_options, default=prompt_skill_options)
-
 x_dropdown = st.selectbox("X-Axis:", options=x_list, index=x_list.index('Weekly_GenAI_Hours'))
 y_dropdown = st.selectbox("Y-Axis:", options=y_list, index=y_list.index('Pre_Semester_GPA'))
 
-filtered_df = df[df['Prompt_Engineering_Skill_2'].isin(prompt_skill_filter)]
+filtered_df = df.copy()
 
 if filtered_df.empty:
     st.warning("Please select at least one Prompt Engineering Skill.")
