@@ -64,7 +64,6 @@ y_dropdown = st.selectbox("Y-Axis:", options=y_list, index=y_list.index('Weekly_
 
 prompt_skill_options = list(df['Prompt_Engineering_Skill'].unique())
 prompt_skill_filter = st.multiselect("Prompt Engineering Skill", options=prompt_skill_options, default=prompt_skill_options)
-options=prompt_skill_options, default=prompt_skill_options)
 
 filtered_df = df[df['Prompt_Engineering_Skill'].isin(prompt_skill_filter)]
 
