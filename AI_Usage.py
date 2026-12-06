@@ -10,7 +10,7 @@ st.title("AI Usage & Student Academic Performance Analysis")
 st.header("Introduction")
 st.markdown("""
 The data for this analysis was sourced from Kaggle.com and can be found [here](https://www.kaggle.com/datasets/ranaghulamnabi/ai-usage-and-student-academic-performance-analysis).
-The data contains student information, academic performance, student AI usage, and student study habits. The below visualizations are intended to help users explore how AI may influence students academic performce and well-being. Some interesting questions that guided visualization design:
+The data contains student information, academic performance, student AI usage, and student study habits. The below visualizations are intended to help users explore how AI may influence student academic performce and well-being. Some interesting questions that guided visualization design:
 1. Is AI usage similar accross different subgroups of the student population?
 2. Is there a correlation between AI usage and student performance?
 3. Does AI usage influence measures of student well-being such as anxiety or burnout?
